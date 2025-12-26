@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+    
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="/template/base.xhtml">
+                
+	<ui:define name="title">Стартовая страница</ui:define>
+	
+	<ui:define name="header">
+        <ui:include src="/template/header-index.xhtml" />
+    </ui:define>
+    
+    <ui:define name="content">
+        <h:form id="clockForm">
+            <div>
+                <h2>Текущие дата и время:</h2>
+                <h:outputText id="clock" value="#{timeBean.currentDateTime}" />
+            </div>
+            
+            <h:commandButton id="refreshBtn" style="display: none;">
+                <f:ajax event="click" render="clock" />
+            </h:commandButton>
+        </h:form>
+        
+        <script type="text/javascript">
+            function refreshClock() {
+                document.getElementById('clockForm:refreshBtn').click();
+            }
+            setInterval(refreshClock, 13000);
+            window.onload = refreshClock;
+        </script>
+        
+    </ui:define>
+    
+    <ui:define name="navigation">
+        <h:form>
+            <h:commandButton value="Основная страница" 
+            	action="goToMain" 
+            	styleClass="nav-button" />
+        </h:form>
+	</ui:define>
+</ui:composition>

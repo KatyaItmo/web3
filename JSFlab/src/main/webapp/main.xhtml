@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+    
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+				xmlns:p="http://xmlns.jcp.org/jsf/passthrough"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
+                template="/template/base.xhtml">
+    
+    <ui:define name="title">Основная страница</ui:define>
+    
+    <ui:define name="header">
+        <div id="header-content">
+            <h1>Лабораторная работа №3</h1>
+            <div class="student-info">
+                <div class="info-item">ФИО: Чистякова Екатерина Александровна</div>
+                <div class="info-item">Группа: P3218</div>
+                <div class="info-item">Вариант: 18765</div>
+            </div>
+        </div>
+    </ui:define>
+    
+    <ui:define name="content">
+        <h:outputScript library="js" name="pointValidator.js" />
+        <h:outputScript library="js" name="graph.js" />
+        <h:outputScript library="js" name="rSelection.js" />
+        
+        <div id="input-section" class="content-block">
+            <h2>Ввод параметров</h2>
+            
+            <h:form id="pointForm">
+                <div class="form-row">
+                    <h3>Координата X:</h3>
+                    <p>Выберите одно или несколько значений</p>
+                    
+                    <div class="x-checkboxes">
+                        <h:selectBooleanCheckbox id="xMinus5" styleClass="x-checkbox" onclick="PointValidator.updateSelectedX()">
+                            <f:passThroughAttribute name="data-value" value="-5.0" />
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="xMinus5" value="-5" />
+                        
+                        <h:selectBooleanCheckbox id="xMinus4" styleClass="x-checkbox" onclick="PointValidator.updateSelectedX()">
+                            <f:passThroughAttribute name="data-value" value="-4.0" />
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="xMinus4" value="-4" />
+                        
+                        <h:selectBooleanCheckbox id="xMinus3" styleClass="x-checkbox" onclick="PointValidator.updateSelectedX()">
+                            <f:passThroughAttribute name="data-value" value="-3.0" />
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="xMinus3" value="-3" />
+                        
+                        <h:selectBooleanCheckbox id="xMinus2" styleClass="x-checkbox" onclick="PointValidator.updateSelectedX()">
+                            <f:passThroughAttribute name="data-value" value="-2.0" />
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="xMinus2" value="-2" />
+                        
+                        <h:selectBooleanCheckbox id="xMinus1" styleClass="x-checkbox" onclick="PointValidator.updateSelectedX()">
+                            <f:passThroughAttribute name="data-value" value="-1.0" />
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="xMinus1" value="-1" />
+                        
+                        <h:selectBooleanCheckbox id="xZero" styleClass="x-checkbox" onclick="PointValidator.updateSelectedX()">
+                            <f:passThroughAttribute name="data-value" value="0" />
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="xZero" value="0" />
+                        
+                        <h:selectBooleanCheckbox id="xPlus1" styleClass="x-checkbox" onclick="PointValidator.updateSelectedX()">
+                            <f:passThroughAttribute name="data-value" value="1.0" />
+                        </h:selectBooleanCheckbox>
+                        <h:outputLabel for="xPlus1" value="1" />
+                    </div>
+                    <h:inputHidden id="selectedX" value="#{requestBean.selectedX}" />
+                </div>
+                
+                <div class="form-row">
+                    <h3>Координата Y:</h3>
+                    <p>Введите число от -5 до 3:</p>
+                    <h:inputText id="yInput" value="#{requestBean.y}" styleClass="y-text" placeholder="Введите Y" />
+                </div>
+                
+                <div class="form-row">
+                    <h3>Радиус R:</h3>
+                    <p>Выберите значение:</p>
+                    <div class="r-links" id="rLinksContainer">
+                        <ui:repeat value="#{'1,1.5,2,2.5,3'.split(',')}" var="rVal">
+                            <h:commandLink value="#{rVal}" 
+                                          action="#{requestBean.selectR(rVal)}"
+                                          styleClass="r-link #{requestBean.r eq rVal ? 'selected' : ''}">
+                                <span data-value="#{rVal}"></span>
+                                <f:ajax execute="@this" render="@parent" />
+                            </h:commandLink>
+                        </ui:repeat>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <h:commandButton value="Проверить точки" 
+                                   action="#{requestBean.checkPoints}"
+                                   styleClass="ui-button ui-command-button"
+                                   onclick="return PointValidator.validateForm(this.form);">
+                        <f:ajax execute="@form" render=":table-wrapper" />
+                    </h:commandButton>
+                </div>
+            </h:form>
+        </div>
+        
+        <div id="result-section">
+            <div id="graph-section" class="content-block">
+                <h2>График области</h2>
+                <canvas id="coordinate-plane" width="650" height="650"></canvas>
+            </div>
+            
+            <div id="table-section" class="content-block">
+                <h2>История проверок</h2>
+                
+                <h:panelGroup id="table-wrapper">
+                    <div id="table-container">
+                        <h:dataTable id="result-table" 
+						             value="#{resultBean.allPoints}" 
+						             var="point"
+						             styleClass="result-table"
+						             headerClass="table-header"
+						             rowClasses="table-row">
+						    
+						    <h:column>
+						        <f:facet name="header">X</f:facet>
+						        <h:outputText value="#{point.x}" p:data-x="#{point.x}" />
+						    </h:column>
+						    
+						    <h:column>
+						        <f:facet name="header">Y</f:facet>
+						        <h:outputText value="#{point.y}" p:data-y="#{point.y}" />
+						    </h:column>
+						    
+						    <h:column>
+						        <f:facet name="header">R</f:facet>
+						        <h:outputText value="#{point.r}" p:data-r="#{point.r}" />
+						    </h:column>
+						    
+						    <h:column>
+						        <f:facet name="header">Результат</f:facet>
+						        <h:outputText value="#{point.hit ? 'Попадание' : 'Промах'}" 
+						                      styleClass="#{point.hit ? 'result-hit' : 'result-miss'}"
+						                      p:data-hit="#{point.hit}" />
+						    </h:column>
+						    
+						    <h:column><f:facet name="header">Время запроса</f:facet>#{point.checkTime}</h:column>
+						    <h:column><f:facet name="header">Время работы</f:facet>#{point.executionTime} мс</h:column>
+						</h:dataTable>
+                    </div>
+
+                    <h:form id="pagination-form" style="text-align: center; margin: 10px 0;">
+                        <h:commandButton value="&lt;" action="#{resultBean.prevPage}" styleClass="nav-button">
+                            <f:ajax render=":table-wrapper" />
+                        </h:commandButton>
+                        <h:outputText value=" Страница #{resultBean.currentPageDisplay} " style="margin: 0 10px;" />
+                        <h:commandButton value="&gt;" action="#{resultBean.nextPage}" styleClass="nav-button">
+                            <f:ajax render=":table-wrapper" />
+                        </h:commandButton>
+                    </h:form>
+                </h:panelGroup>
+
+                <div id="history-clear">
+                    <h:form>
+                        <h:commandButton value="Очистить историю" 
+                                         action="#{resultBean.clearHistory}"
+                                         styleClass="ui-button">
+                            <f:ajax render=":table-wrapper" />
+                        </h:commandButton>
+                    </h:form>
+                </div>
+            </div>
+        </div>
+        
+        <h:form id="graphForm" style="display: none;">
+            <h:inputHidden id="graphX" value="#{graphBean.x}" />
+            <h:inputHidden id="graphY" value="#{graphBean.y}" />
+            <h:inputHidden id="graphR" value="#{graphBean.r}" />
+            <h:commandButton id="graphSubmit" action="#{graphBean.checkPointFromGraph}">
+                <f:ajax execute="@form" render=":table-wrapper" />
+            </h:commandButton>
+        </h:form>
+    </ui:define>
+    
+    <ui:define name="navigation">
+        <h:form>
+            <h:commandButton value="Стартовая страница" action="goToIndex" styleClass="nav-button" />
+        </h:form>
+    </ui:define>
+</ui:composition>

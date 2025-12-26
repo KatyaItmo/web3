@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" 
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets">
+	
+	<h:head>
+        <title><ui:insert name="title">Лабораторная работа №3</ui:insert></title>
+        <meta charset="UTF-8" />
+        
+        <!-- Подключаем CSS -->
+        <h:outputStylesheet library="css" name="styles.css" />
+    </h:head>
+    
+    <h:body>
+        <div id="page-container">
+            <!-- Хедер -->
+            <header id="header">
+                <ui:insert name="header">
+                    <ui:include src="/template/header-index.xhtml" />
+                </ui:insert>
+            </header>
+            
+            <!-- Основной контент -->
+            <main id="main-content">
+                <ui:insert name="content">
+                    <p>Содержимое страницы</p>
+                </ui:insert>
+            </main>
+            
+            <!-- Навигация -->
+            <nav class="ui-navigation">
+                <ui:insert name="navigation" />
+            </nav>
+            
+            <!-- Футер -->
+            <ui:insert name="footer">
+                <ui:include src="/template/footer.xhtml" />
+            </ui:insert>
+        </div>
+    </h:body>
+</html>
